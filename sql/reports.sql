@@ -130,8 +130,25 @@ ORDER BY acquisition_source;
 SET SQL_SAFE_UPDATES = 0;
 
 -- i1) Add loyalty_tier
-ALTER TABLE customers
-ADD COLUMN loyalty_tier VARCHAR(10);
+DROP PROCEDURE IF EXISTS add_loyalty_tier_if_missing;
+DELIMITER //
+CREATE PROCEDURE add_loyalty_tier_if_missing()
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = DATABASE()
+          AND table_name = 'customers'
+          AND column_name = 'loyalty_tier'
+    ) THEN
+        ALTER TABLE customers ADD COLUMN loyalty_tier VARCHAR(10);
+    END IF;
+END //
+DELIMITER ;
+
+CALL add_loyalty_tier_if_missing();
+DROP PROCEDURE IF EXISTS add_loyalty_tier_if_missing;
+
 
 -- i2) Assign loyalty tiers
 UPDATE customers
@@ -148,3 +165,5 @@ SELECT
 FROM customers
 GROUP BY loyalty_tier
 ORDER BY loyalty_tier;
+
+
