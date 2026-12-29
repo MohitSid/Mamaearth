@@ -30,3 +30,20 @@ JOIN products p
     ON o.product_id = p.product_id
 GROUP BY YEAR(o.order_date)
 ORDER BY year;
+
+-- =========================================================
+-- Customer Revenue Analysis
+-- =========================================================
+
+SELECT
+    c.customer_id,
+    c.name,
+    ROUND(SUM(o.quantity * p.price), 2) AS customer_revenue
+FROM customers c
+JOIN orders o
+    ON c.customer_id = o.customer_id
+JOIN products p
+    ON o.product_id = p.product_id
+GROUP BY c.customer_id, c.name
+ORDER BY customer_revenue DESC;
+
